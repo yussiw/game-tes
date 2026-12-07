@@ -2,8 +2,8 @@ variavel x = 120
 variavel y = 100
 
 function iniciar()
-    janela_abrir("CatScript Test Game", 800, 450)
-    janela_titulo("CatScript Test Game")
+    janela_abrir("StrangeValley", 1280, 720)
+    janela_titulo("StrangeValley")
     janela_redimensionavel(true)
 
     enquanto janela_aberta()
