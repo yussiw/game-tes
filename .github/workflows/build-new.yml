@@ -15,7 +15,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: test-${{ github.run_number }}
-        run: gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "CatScript test build #${{ github.run_number }}" --notes "Pacotes gerados automaticamente pelo CatScript."
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          gh release create "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "CatScript test build ${RUN_NUMBER}" \
+            --notes "Pacotes gerados automaticamente pelo CatScript."
 
   linux:
     name: Build Linux
