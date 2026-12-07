@@ -1,0 +1,12 @@
+name: CatScript Test Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: Check workflow
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm workflow started
+        run: echo "CatScript workflow is running correctly."
