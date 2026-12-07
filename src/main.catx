@@ -1,0 +1,8 @@
+variavel nome = "CatScript"
+
+function iniciar()
+    mostrar("Projeto de teste iniciado!")
+    mostrar("Runtime: " + nome)
+end
+
+iniciar()
