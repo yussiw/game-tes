@@ -1,14 +1,14 @@
 {
-  "name": "CatScript Test Game",
-  "id": "com.yussiw.catscriptes",
+  "name": "Valley",
+  "id": "com.strange.valley",
   "version": "0.1.0",
   "author": "yussiw",
-  "description": "Projeto de teste do empacotador oficial do CatScript.",
+  "description": "complez game test now hahaha",
   "entry": "src/main.catx",
   "window": {
-    "title": "CatScript Test Game",
-    "width": 960,
-    "height": 540
+    "title": "StrangeValley",
+    "width": 1280,
+    "height": 720
   },
   "targets": ["windows", "linux"]
 }
