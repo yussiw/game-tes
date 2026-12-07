@@ -1,0 +1,14 @@
+{
+  "name": "CatScript Test Game",
+  "id": "com.yussiw.catscript.testgame",
+  "version": "0.1.0",
+  "author": "yussiw",
+  "description": "Projeto de teste do empacotador oficial do CatScript.",
+  "entry": "src/main.catx",
+  "window": {
+    "title": "CatScript Test Game",
+    "width": 960,
+    "height": 540
+  },
+  "targets": ["windows", "linux"]
+}
