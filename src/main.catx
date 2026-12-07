@@ -1,8 +1,31 @@
-variavel nome = "CatScript"
+variavel x = 120
+variavel y = 100
 
 function iniciar()
-    mostrar("Projeto de teste iniciado!")
-    mostrar("Runtime: " + nome)
-end
+    janela_abrir("CatScript + CatGraphite", 800, 450)
 
-iniciar()
+    enquanto janela_aberta()
+        eventos()
+
+        se tecla_pressionada("Left")
+            x = x - 4
+        fim
+        se tecla_pressionada("Right")
+            x = x + 4
+        fim
+        se tecla_pressionada("Up")
+            y = y - 4
+        fim
+        se tecla_pressionada("Down")
+            y = y + 4
+        fim
+
+        limpar_tela(22, 25, 36)
+        desenhar_retangulo(x, y, 64, 64, 80, 190, 255)
+        desenhar_circulo(650, 110, 36, 255, 190, 80)
+        atualizar_tela()
+        esperar(16)
+    fim
+
+    janela_fechar()
+end
