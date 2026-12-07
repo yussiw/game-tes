@@ -3,6 +3,7 @@ variavel y = 100
 
 function iniciar()
     janela_abrir("CatScript + CatGraphite", 800, 450)
+    janela_redimensionavel(true)
 
     enquanto janela_aberta()
         eventos()
@@ -29,3 +30,5 @@ function iniciar()
 
     janela_fechar()
 end
+
+iniciar()
