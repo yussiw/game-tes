@@ -48,9 +48,12 @@ jobs:
         id: project
         run: python .catscript-sdk/tools/project_config.py catproject.json
 
-      - name: Build runtime
+      - name: Embed project source
+        run: python .catscript-sdk/tools/embed_project.py .
+
+      - name: Build standalone game
         working-directory: .catscript-sdk
-        run: make
+        run: make CFLAGS="-std=c11 -Wall -Wextra -Wpedantic -O2 -DCATSCRIPT_EMBEDDED -I../.catscript-build"
 
       - name: Check CatScript source
         env:
@@ -114,10 +117,14 @@ jobs:
         shell: pwsh
         run: python .catscript-sdk/tools/project_config.py catproject.json
 
-      - name: Build runtime
+      - name: Embed project source
+        shell: pwsh
+        run: python .catscript-sdk/tools/embed_project.py .
+
+      - name: Build standalone game
         working-directory: .catscript-sdk
         shell: msys2 {0}
-        run: mingw32-make CC=gcc TARGET=catscript.exe
+        run: mingw32-make CC=gcc TARGET=catscript.exe CFLAGS="-std=c11 -Wall -Wextra -Wpedantic -O2 -DCATSCRIPT_EMBEDDED -I../.catscript-build -static -static-libgcc"
 
       - name: Check CatScript source
         if: contains(steps.project.outputs.targets, 'windows')
@@ -139,14 +146,7 @@ jobs:
           VERSION: ${{ steps.project.outputs.version }}
         run: |
           mkdir -p "dist/$APP_NAME"
-          git archive HEAD | tar -x -C "dist/$APP_NAME"
           cp .catscript-sdk/catscript.exe "dist/$APP_NAME/$APP_NAME.exe"
-          cp /mingw64/bin/*.dll "dist/$APP_NAME/" 2>/dev/null || true
-          cat > "dist/$APP_NAME/$APP_NAME.bat" <<EOF
-          @echo off
-          set "ROOT=%~dp0"
-          "%ROOT%$APP_NAME.exe" "%ROOT%$ENTRY" %*
-          EOF
           cd dist
           zip -qr "../$APP_NAME-$VERSION-windows-x64.zip" "$APP_NAME"
 
