@@ -44,6 +44,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential pkg-config libsdl2-dev libsdl2-ttf-dev libsdl2-image-dev
 
+      - name: Install and verify SDL2_image
+        if: matrix.os == 'windows'
+        shell: msys2 {0}
+        run: |
+          pacman -S --needed --noconfirm mingw-w64-x86_64-SDL2_image
+          export PKG_CONFIG_PATH=/mingw64/lib/pkgconfig
+          pkg-config --modversion SDL2_image
+          test -f /mingw64/include/SDL2/SDL_image.h
+
       - name: Validate project manifest
         id: project
         run: python .catscript-sdk/tools/project_config.py catproject.json
