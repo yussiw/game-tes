@@ -1,0 +1,31 @@
+name: Build test game
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versão para identificar esta compilação"
+        required: true
+        default: "0.1.0-test"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create test release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: test-${{ github.run_number }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Test build $VERSION" --notes "Build automático de teste do projeto CatScript."
+
+  build:
+    needs: release
+    uses: yussiw/CatScript/.github/workflows/build-project.yml@main
+    with:
+      project-config: catproject.json
+      release-tag: test-${{ github.run_number }}
