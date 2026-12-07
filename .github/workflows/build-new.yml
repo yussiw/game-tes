@@ -132,7 +132,11 @@ jobs:
           git archive HEAD | tar -x -C "dist/$APP_NAME"
           cp .catscript-sdk/catscript.exe "dist/$APP_NAME/$APP_NAME.exe"
           cp /mingw64/bin/*.dll "dist/$APP_NAME/" 2>/dev/null || true
-          printf '@echo off\r\nset "ROOT=%%~dp0"\r\n"%ROOT%%APP_NAME%.exe" "%ROOT%%ENTRY%" %%*\r\n' > "dist/$APP_NAME/$APP_NAME.bat"
+          cat > "dist/$APP_NAME/$APP_NAME.bat" <<EOF
+          @echo off
+          set "ROOT=%~dp0"
+          "%ROOT%$APP_NAME.exe" "%ROOT%$ENTRY" %*
+          EOF
           cd dist
           zip -qr "../$APP_NAME-$VERSION-windows-x64.zip" "$APP_NAME"
 
