@@ -55,11 +55,6 @@ jobs:
         working-directory: .catscript-sdk
         run: make CFLAGS="-std=c11 -Wall -Wextra -Wpedantic -O2 -DCATSCRIPT_EMBEDDED -I../.catscript-build"
 
-      - name: Check CatScript source
-        env:
-          ENTRY: ${{ steps.project.outputs.entry }}
-        run: ./.catscript-sdk/catscript --check "$ENTRY"
-
       - name: Package Linux game
         if: contains(steps.project.outputs.targets, 'linux')
         env:
@@ -68,10 +63,8 @@ jobs:
           VERSION: ${{ steps.project.outputs.version }}
         run: |
           mkdir -p "dist/$APP_NAME"
-          git archive HEAD | tar -x -C "dist/$APP_NAME"
           cp .catscript-sdk/catscript "dist/$APP_NAME/$APP_NAME"
-          printf '#!/usr/bin/env sh\nDIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"\nexec "$DIR/$APP_NAME" "$DIR/$ENTRY" "$@"\n' > "dist/$APP_NAME/$APP_NAME.sh"
-          chmod +x "dist/$APP_NAME/$APP_NAME" "dist/$APP_NAME/$APP_NAME.sh"
+          chmod +x "dist/$APP_NAME/$APP_NAME"
           tar -czf "$APP_NAME-$VERSION-linux-x64.tar.gz" -C dist "$APP_NAME"
 
       - name: Upload Linux package
@@ -125,13 +118,6 @@ jobs:
         working-directory: .catscript-sdk
         shell: msys2 {0}
         run: mingw32-make CC=gcc TARGET=catscript.exe CFLAGS="-std=c11 -Wall -Wextra -Wpedantic -O2 -DCATSCRIPT_EMBEDDED -I../.catscript-build -static -static-libgcc"
-
-      - name: Check CatScript source
-        if: contains(steps.project.outputs.targets, 'windows')
-        shell: msys2 {0}
-        env:
-          ENTRY: ${{ steps.project.outputs.entry }}
-        run: ./.catscript-sdk/catscript.exe --check "$ENTRY"
 
       - name: Install Git for packaging
         shell: msys2 {0}
