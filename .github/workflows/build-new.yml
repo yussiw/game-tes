@@ -1,31 +1,146 @@
-name: Build test game
+name: CatScript Project Build
 
 on:
   workflow_dispatch:
-    inputs:
-      version:
-        description: "Versão para identificar esta compilação"
-        required: true
-        default: "0.1.0-test"
 
 permissions:
   contents: write
 
 jobs:
   release:
+    name: Create test release
     runs-on: ubuntu-latest
     steps:
-      - name: Create test release
+      - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: test-${{ github.run_number }}
-          VERSION: ${{ inputs.version }}
-        run: |
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Test build $VERSION" --notes "Build automático de teste do projeto CatScript."
+        run: gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "CatScript test build #${{ github.run_number }}" --notes "Pacotes gerados automaticamente pelo CatScript."
 
-  build:
+  linux:
+    name: Build Linux
     needs: release
-    uses: yussiw/CatScript/.github/workflows/build-project.yml@main
-    with:
-      project-config: catproject.json
-      release-tag: test-${{ github.run_number }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: yussiw/CatScript
+          ref: main
+          path: .catscript-sdk
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libsdl2-dev libsdl2-ttf-dev
+
+      - name: Validate project manifest
+        id: project
+        run: python .catscript-sdk/tools/project_config.py catproject.json
+
+      - name: Build runtime
+        working-directory: .catscript-sdk
+        run: make
+
+      - name: Check CatScript source
+        env:
+          ENTRY: ${{ steps.project.outputs.entry }}
+        run: ./.catscript-sdk/catscript --check "$ENTRY"
+
+      - name: Package Linux game
+        if: contains(steps.project.outputs.targets, 'linux')
+        env:
+          ENTRY: ${{ steps.project.outputs.entry }}
+          APP_NAME: ${{ steps.project.outputs.slug }}
+          VERSION: ${{ steps.project.outputs.version }}
+        run: |
+          mkdir -p "dist/$APP_NAME"
+          git archive HEAD | tar -x -C "dist/$APP_NAME"
+          cp .catscript-sdk/catscript "dist/$APP_NAME/$APP_NAME"
+          printf '#!/usr/bin/env sh\nDIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"\nexec "$DIR/$APP_NAME" "$DIR/$ENTRY" "$@"\n' > "dist/$APP_NAME/$APP_NAME.sh"
+          chmod +x "dist/$APP_NAME/$APP_NAME" "dist/$APP_NAME/$APP_NAME.sh"
+          tar -czf "$APP_NAME-$VERSION-linux-x64.tar.gz" -C dist "$APP_NAME"
+
+      - name: Upload Linux package
+        if: contains(steps.project.outputs.targets, 'linux')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: test-${{ github.run_number }}
+          APP_NAME: ${{ steps.project.outputs.slug }}
+          VERSION: ${{ steps.project.outputs.version }}
+        run: gh release upload "$TAG" "$APP_NAME-$VERSION-linux-x64.tar.gz" --repo "$GITHUB_REPOSITORY" --clobber
+
+  windows:
+    name: Build Windows
+    needs: release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: yussiw/CatScript
+          ref: main
+          path: .catscript-sdk
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Set up compiler and SDL
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-make
+            mingw-w64-x86_64-pkgconf
+            mingw-w64-x86_64-SDL2
+            mingw-w64-x86_64-SDL2_ttf
+            zip
+
+      - name: Validate project manifest
+        id: project
+        shell: pwsh
+        run: python .catscript-sdk/tools/project_config.py catproject.json
+
+      - name: Build runtime
+        working-directory: .catscript-sdk
+        shell: msys2 {0}
+        run: mingw32-make CC=gcc TARGET=catscript.exe
+
+      - name: Check CatScript source
+        if: contains(steps.project.outputs.targets, 'windows')
+        shell: msys2 {0}
+        env:
+          ENTRY: ${{ steps.project.outputs.entry }}
+        run: ./.catscript-sdk/catscript.exe --check "$ENTRY"
+
+      - name: Package Windows game
+        if: contains(steps.project.outputs.targets, 'windows')
+        shell: msys2 {0}
+        env:
+          ENTRY: ${{ steps.project.outputs.entry }}
+          APP_NAME: ${{ steps.project.outputs.slug }}
+          VERSION: ${{ steps.project.outputs.version }}
+        run: |
+          mkdir -p "dist/$APP_NAME"
+          git archive HEAD | tar -x -C "dist/$APP_NAME"
+          cp .catscript-sdk/catscript.exe "dist/$APP_NAME/$APP_NAME.exe"
+          cp /mingw64/bin/*.dll "dist/$APP_NAME/" 2>/dev/null || true
+          printf '@echo off\r\nset "ROOT=%%~dp0"\r\n"%ROOT%%APP_NAME%.exe" "%ROOT%%ENTRY%" %%*\r\n' > "dist/$APP_NAME/$APP_NAME.bat"
+          cd dist
+          zip -qr "../$APP_NAME-$VERSION-windows-x64.zip" "$APP_NAME"
+
+      - name: Upload Windows package
+        if: contains(steps.project.outputs.targets, 'windows')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: test-${{ github.run_number }}
+          APP_NAME: ${{ steps.project.outputs.slug }}
+          VERSION: ${{ steps.project.outputs.version }}
+        run: gh release upload "$env:TAG" "$env:APP_NAME-$env:VERSION-windows-x64.zip" --repo "$env:GITHUB_REPOSITORY" --clobber
