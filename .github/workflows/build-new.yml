@@ -117,7 +117,7 @@ jobs:
       - name: Build standalone game
         working-directory: .catscript-sdk
         shell: msys2 {0}
-        run: mingw32-make CC=gcc TARGET=catscript.exe CFLAGS="-std=c11 -Wall -Wextra -Wpedantic -O2 -DCATSCRIPT_EMBEDDED -I../.catscript-build -static -static-libgcc"
+        run: mingw32-make CC=gcc TARGET=catscript.exe CFLAGS="-std=c11 -Wall -Wextra -Wpedantic -O2 -DCATSCRIPT_EMBEDDED -I../.catscript-build -static -static-libgcc" EXTRA_LIBS="-lstdc++"
 
       - name: Install Git for packaging
         shell: msys2 {0}
